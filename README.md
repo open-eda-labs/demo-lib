@@ -1,10 +1,21 @@
 # demo-lib
 
-Biblioteca compartilhada do app de demonstração: `labs.demo:demo-lib`. Reúne o código que usa as dependências vulneráveis e não depende de servlet nem de Jetty (pacote `labs.demo.lib`, com `chaos`, `Jwt`, `Metrics`, `Config`, `Downstream`) e o `scenarios.yaml`. Só dados sintéticos ou públicos.
+Biblioteca compartilhada do app de demonstração: `labs.demo:demo-lib`. Reúne o código que usa as dependências vulneráveis e não depende de servlet nem de Jetty (pacote `labs.demo.lib`, com `chaos`, `Jwt`, `Metrics`, `Config`, `Downstream`) e o `scenarios.yaml`. Desde a 2.0.0 traz também o código comum do `pay-query-ms`, com autoconfiguração do Spring Boot 2.7 (ADR-0020). Só dados sintéticos ou públicos.
 
 ## Estado
 
-Versão 1.0.0, parent `demo-parent` 1.0.0. Etapas do plano: P5 (N1). Decisões relacionadas: D-29, D-39, ADR-0005.
+Versão 2.0.0, parent `demo-parent` 2.0.0 (Spring Boot 2.7.18). Etapas do plano: P5 (N1). Decisões relacionadas: D-29, D-39, ADR-0005, ADR-0020.
+
+## Autoconfiguração
+
+`DemoLibAutoConfiguration`, registrada em `META-INF/spring.factories` (forma do Boot 2.7; o 3.x troca pelo `AutoConfiguration.imports`):
+
+| Bean | O que faz | Condição |
+|---|---|---|
+| `JwtDecoder` | identidade de quem pede: JWT HS256 com `demo.jwt.secret` (32 bytes ou mais), conferido pelo Spring Security; o `sub` é a conta | sempre; sem segredo o contexto não sobe |
+| `EventReader` | formato do evento: cabeçalhos e corpo validados pelo JSON Schema do contrato, depois `PaymentUpdated` ou `LedgerChanged`, com dinheiro em centavos (`long`) | só com `events/headers/schema.yaml` no classpath (a cópia do contrato no serviço) |
+
+Evento inválido vira `IllegalArgumentException` com o motivo, nunca com o texto do evento.
 
 ## Contexto
 
@@ -16,7 +27,7 @@ As regras do laboratório valem para todos os repositórios e estão no [perfil 
 
 ## Regra de ouro (ADR-0005)
 
-Nenhuma versão de terceiro é declarada aqui: vêm do [demo-parent](https://github.com/open-eda-labs/demo-parent). A correção de vulnerabilidade nasce no parent ou nesta biblioteca; o [demo-service](https://github.com/open-eda-labs/demo-service) só sobe a versão que consome. As versões estão vulneráveis de propósito: ignore Dependabot e alertas do GitHub e não corrija fora do pipeline do vuln fixer.
+Nenhuma versão de terceiro é declarada aqui: vêm do [demo-parent](https://github.com/open-eda-labs/demo-parent). A correção de vulnerabilidade nasce no parent ou nesta biblioteca; o [pay-query-ms](https://github.com/open-eda-labs/pay-query-ms) (antigo `demo-service`) só sobe a versão que consome. As versões estão vulneráveis de propósito: ignore Dependabot e alertas do GitHub e não corrija fora do pipeline do vuln fixer.
 
 O pacote Java é `labs.demo.lib` (e `labs.demo.lib.chaos`), distinto do `labs.demo` do serviço, que tem `App` e `Routes`.
 
