@@ -1,12 +1,15 @@
 package labs.demo.lib.event;
 
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.annotation.JsonNaming;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 
 /** Corpo de ledger.changed: estado inteiro da conta, em centavos (int64); entry só quando houve lançamento. */
-@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public record LedgerChanged(String accountId, long version, long postedCents, long availableCents, Entry entry) {
+public record LedgerChanged(
+        @JsonProperty("account_id") String accountId,
+        @JsonProperty("version") long version,
+        @JsonProperty("posted_cents") long postedCents,
+        @JsonProperty("available_cents") long availableCents,
+        @JsonProperty("entry") Entry entry) {
 
     public LedgerChanged {
         // events/README.md: o esquema não confere isto; o consumidor confere.
@@ -15,6 +18,10 @@ public record LedgerChanged(String accountId, long version, long postedCents, lo
         }
     }
 
-    @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-    public record Entry(String entryId, String paymentId, long amountCents, String kind, OffsetDateTime bookedAt) {}
+    public record Entry(
+            @JsonProperty("entry_id") String entryId,
+            @JsonProperty("payment_id") String paymentId,
+            @JsonProperty("amount_cents") long amountCents,
+            @JsonProperty("kind") String kind,
+            @JsonProperty("booked_at") OffsetDateTime bookedAt) {}
 }
